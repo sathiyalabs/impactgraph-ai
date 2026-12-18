@@ -35,6 +35,9 @@ def find_commit_labels(
     """
     Classify recent commits.
     """
+    # Imported locally to avoid a circular import: analyzer.history
+    # imports get_commit_subject from this module.
+    from analyzer.history import get_commit_history
 
     commits = get_commit_history(
         repository_path,
