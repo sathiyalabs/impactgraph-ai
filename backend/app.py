@@ -1,3 +1,4 @@
+import os
 import re
 from pathlib import Path
 
@@ -102,5 +103,7 @@ if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
         port=5000,
-        debug=True,
+        # The Werkzeug debugger runs arbitrary code from the browser, so it
+        # is opt-in: set FLASK_DEBUG=1 for local development.
+        debug=os.environ.get("FLASK_DEBUG") == "1",
     )

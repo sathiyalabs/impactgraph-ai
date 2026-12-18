@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import networkx as nx
 
 from analyzer.impact import find_impacted_files

@@ -63,3 +63,28 @@ def test_checkout_preserves_an_originally_detached_head(tmp_path):
     assert git(repository, "rev-parse", "HEAD") == head
     result = subprocess.run(["git", "symbolic-ref", "--quiet", "HEAD"], cwd=repository)
     assert result.returncode == 1
+
+
+def test_concurrent_checkouts_of_one_repository_do_not_interleave(tmp_path):
+    import threading
+    import time
+
+    repository = make_repository(tmp_path / "repo", 4)
+    targets = [git(repository, "rev-parse", f"HEAD~{n}") for n in (1, 2)]
+    wrong = []
+
+    def analyse(commit):
+        with temporary_checkout(str(repository), commit):
+            time.sleep(0.2)
+            if git(repository, "rev-parse", "HEAD") != commit:
+                wrong.append(commit)
+
+    threads = [threading.Thread(target=analyse, args=(c,)) for c in targets]
+    for thread in threads:
+        thread.start()
+        time.sleep(0.05)
+    for thread in threads:
+        thread.join()
+
+    assert wrong == []
+    assert git(repository, "symbolic-ref", "--short", "HEAD") == "main"

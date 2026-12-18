@@ -1,5 +1,4 @@
 import networkx as nx
-from pathlib import Path
 
 from analyzer.parser import find_python_files, extract_imports
 
