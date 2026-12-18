@@ -90,3 +90,16 @@ def test_find_impacted_files_missing_node():
             graph,
             "missing.py",
         )
+
+def test_imports_only_match_whole_path_components(tmp_path):
+    from analyzer.graph import build_dependency_graph
+
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "main.py").write_text("import os\nimport user\nimport tools.pos\n")
+    (tmp_path / "tools" / "pos.py").write_text("x = 1\n")
+    (tmp_path / "superuser.py").write_text("y = 1\n")
+    (tmp_path / "user.py").write_text("z = 1\n")
+
+    graph = build_dependency_graph(str(tmp_path))
+
+    assert sorted(graph.successors("main.py")) == ["tools/pos.py", "user.py"]
