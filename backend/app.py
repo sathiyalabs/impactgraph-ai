@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from flask import Flask, jsonify, request
@@ -6,6 +7,11 @@ from ml.predict import predict_commit
 
 
 app = Flask(__name__)
+
+# Commit values are passed straight to `git` as a revision argument.
+# Reject a leading "-" (which git would parse as an option) and any
+# character outside what a Git ref/SHA can contain.
+COMMIT_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/~^-]*$")
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -47,6 +53,13 @@ def predict():
         return jsonify(
             {
                 "error": "Missing 'commit'."
+            }
+        ), 400
+
+    if not COMMIT_PATTERN.match(commit):
+        return jsonify(
+            {
+                "error": "Invalid 'commit'."
             }
         ), 400
 
