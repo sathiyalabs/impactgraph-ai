@@ -19,10 +19,16 @@ def find_python_files(repository_path: str) -> list[Path]:
 def extract_imports(file_path: Path) -> list[str]:
     """
     Extract imported modules from a Python file.
-    """
-    source = file_path.read_text(encoding="utf-8")
 
-    tree = ast.parse(source)
+    Returns an empty list for files that cannot be read or parsed
+    (e.g. non-UTF-8 encoding or invalid syntax) instead of raising,
+    so a single unparseable file does not abort the whole graph build.
+    """
+    try:
+        source = file_path.read_text(encoding="utf-8")
+        tree = ast.parse(source)
+    except (SyntaxError, UnicodeDecodeError, OSError):
+        return []
 
     imports = []
 
