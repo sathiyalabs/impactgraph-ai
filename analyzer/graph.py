@@ -35,7 +35,12 @@ def build_dependency_graph(repository_path: str) -> nx.DiGraph:
             for node in graph.nodes:
                 normalized_node = node.replace("\\", "/")
 
-                if normalized_node.endswith(imported_path):
+                # Match whole path components only: "import os" must not
+                # link to "tools/pos.py", nor "import re" to "core.py".
+                if (
+                    normalized_node == imported_path
+                    or normalized_node.endswith("/" + imported_path)
+                ):
                     graph.add_edge(current_file, node)
 
     return graph
