@@ -110,3 +110,19 @@ def test_predict_endpoint(client):
     assert 0 <= data["risk_probability"] <= 1
 
     assert data["feature_importance"]
+
+@pytest.mark.parametrize(
+    "commit",
+    ["--output=/tmp/impactgraph-pwn", "-p", "HEAD; rm -rf /", "a b"],
+)
+def test_predict_rejects_commit_that_is_not_a_revision(client, commit):
+    response = client.post(
+        "/api/predict",
+        json={
+            "repository": "data/sample_repo",
+            "commit": commit,
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "Invalid 'commit'."
