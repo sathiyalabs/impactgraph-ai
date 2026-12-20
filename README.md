@@ -1,5 +1,7 @@
 # ImpactGraph AI
 
+[![CI](https://github.com/sathiyalabs/impactgraph-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/sathiyalabs/impactgraph-ai/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 > Dependency-aware machine learning for predicting future bug-fix risk in Git commits.
 
 ImpactGraph AI analyzes Git commits and combines code-change metrics with dependency-graph impact to estimate future bug-fix risk at the file and commit level.
